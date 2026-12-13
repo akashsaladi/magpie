@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="android/art/icon-rounded.png" width="120" alt="Magpie icon: a glass letter M whose centre is a download arrow">
+
 # Magpie
 
 **A one-word command (`mag`, or `magpie`) and an Android app that save a video, the photos in a post, or any file from a link**
@@ -218,7 +220,9 @@ magpie/
 ├── magpie.cmd         ← Windows launcher so "magpie" works in any terminal
 ├── mag.cmd            ← the same launcher under a shorter name
 └── android/           ← the phone app
+    ├── art/                             ← the logo and the 512 px icon
     ├── tools/make_gallerydl_bundle.py   ← packs gallery-dl for the app's Python
+    ├── tools/make_icons.py              ← cuts the logo into launcher, themed and notification icons
     └── app/src/main/
         ├── assets/gallerydl.zip         ← gallery-dl and its pure-Python dependencies
         └── java/com/akashsaladi/magpie/

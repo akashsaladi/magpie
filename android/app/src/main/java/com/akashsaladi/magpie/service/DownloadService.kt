@@ -116,7 +116,7 @@ class DownloadService : Service() {
         val cancelAll = PendingIntent.getService(this, 1,
             Intent(this, DownloadService::class.java).setAction(ACTION_CANCEL_ALL), PendingIntent.FLAG_IMMUTABLE)
         val b = NotificationCompat.Builder(this, MagpieApp.CHANNEL_PROGRESS)
-            .setSmallIcon(R.drawable.ic_stat_download)
+            .setSmallIcon(R.drawable.ic_stat_magpie)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -154,7 +154,7 @@ class DownloadService : Service() {
         val pi = PendingIntent.getActivity(this, id.hashCode(), Intent.createChooser(view, null),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(this, MagpieApp.CHANNEL_DONE)
-            .setSmallIcon(R.drawable.ic_stat_download)
+            .setSmallIcon(R.drawable.ic_stat_magpie)
             .setContentTitle(if (saved.size == 1) "Downloaded" else "Downloaded ${saved.size} files")
             .setContentText(item.name)
             .setContentIntent(pi)
@@ -167,7 +167,7 @@ class DownloadService : Service() {
     private fun notifyFailed(id: String, msg: String) {
         if (!canNotify()) return
         val n = NotificationCompat.Builder(this, MagpieApp.CHANNEL_DONE)
-            .setSmallIcon(R.drawable.ic_stat_download)
+            .setSmallIcon(R.drawable.ic_stat_magpie)
             .setContentTitle("Download failed")
             .setContentText(msg.lineSequence().first())
             .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
