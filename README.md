@@ -2,7 +2,7 @@
 
 # Magpie
 
-**A one-word command (`mag`, or `magpie`) that saves a video, the photos in a post, or any file from a link to your laptop**
+**A one-word command (`mag`, or `magpie`) and an Android app that save a video, the photos in a post, or any file from a link**
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![yt-dlp](https://img.shields.io/badge/yt--dlp-2026.12-red)](https://github.com/yt-dlp/yt-dlp)
@@ -13,6 +13,7 @@
 [How it works](#how-it-works) •
 [Quick start](#quick-start) •
 [Usage](#usage) •
+[Android app](#android-app) •
 [Troubleshooting](#troubleshooting)
 
 </div>
@@ -25,6 +26,7 @@
 - [How it works](#how-it-works)
 - [Quick start](#quick-start)
 - [Usage](#usage)
+- [Android app](#android-app)
 - [Project structure](#project-structure)
 - [Output files](#output-files)
 - [Troubleshooting](#troubleshooting)
@@ -42,6 +44,7 @@ What's in it:
 
 - **`magpie.py`**: the downloader. It checks whether a link is a plain file or a web page. Files are saved directly, pages go to yt-dlp, and if yt-dlp finds no video, gallery-dl looks for photos.
 - **`magpie.cmd`** and **`mag.cmd`**: small Windows launchers, so you can type `magpie` or the shorter `mag` in any terminal.
+- **`android/`**: the same downloader as a phone app, with a Material 3 and liquid-glass design. Share a link to it from any app.
 
 The name comes from the magpie, a bird known for picking up shiny things and carrying them home.
 
@@ -156,6 +159,52 @@ The file is saved in your Downloads folder and its full path is printed at the e
 
 ---
 
+## Android app
+
+The `android/` folder is Magpie for phones (Android 10 and newer). It makes the same decisions as the desktop tool: plain file links download directly, pages go to yt-dlp, and gallery-dl takes over when a post has no video.
+
+**Ways to send it a link**
+
+- Share a link from any app (X, Instagram, YouTube, a browser) and pick **Download with Magpie**. With "Start when shared" on, it starts straight away.
+- Select a link in any text and pick **Download with Magpie** from the menu.
+- Copy a link and open the app; it offers the copied link.
+
+**Features**
+
+| Screen | What you can do |
+|---|---|
+| Home | Paste a link; choose Auto, Video, Audio (MP3 with cover art) or Photos; pick a quality (Best, 4K, 1080p, 720p, 480p); watch live progress; cancel, retry, open or share |
+| Library | Everything you downloaded, with thumbnails, search, filters (videos, audio, photos, files), open, share, copy source link, delete |
+| Settings | System, light or dark theme; colours from your wallpaper; liquid glass on or off; default mode and quality; 1 to 3 downloads at once; whole playlists; English subtitles; skip YouTube sponsor segments; update yt-dlp inside the app; clear temp files |
+
+Downloads keep going in the background with a progress notification. Files land where other apps can see them: videos in `Movies/Magpie`, photos in `Pictures/Magpie`, audio in `Music/Magpie`, everything else in `Download/Magpie`.
+
+**Design and memory.** The cards and the floating tab bar are liquid glass: they blur and bend the colours behind them, with a light edge highlight ([Kyant's backdrop library](https://github.com/Kyant0/AndroidLiquidGlass)). Refraction needs Android 13; Android 12 gets blur only, and older phones get plain cards. Python and FFmpeg run as separate processes only while a download is running, so the app itself stays small: about 29 MB of RAM when idle on the test emulator.
+
+### Build the APK
+
+You need Android Studio (or the Android SDK with platform 36) and its bundled JDK.
+
+```powershell
+cd android
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat assembleRelease
+```
+
+The APKs are in `android/app/build/outputs/apk/release/`:
+
+| APK | For |
+|---|---|
+| `app-arm64-v8a-release.apk` | Almost every modern phone. Use this one |
+| `app-armeabi-v7a-release.apk` | Older 32-bit phones |
+| `app-x86_64-release.apk` | The Android emulator on a PC |
+
+Each is about 50 to 60 MB, because it carries its own Python, yt-dlp, FFmpeg and gallery-dl. The release build is signed with your local debug key, which is fine for installing on your own phone but not for the Play Store.
+
+To update the bundled gallery-dl, run `python tools/make_gallerydl_bundle.py` inside `android/` and rebuild. yt-dlp updates itself from **Settings → Update yt-dlp**.
+
+---
+
 ## Project structure
 
 ```
@@ -164,7 +213,16 @@ magpie/
 ├── requirements.txt   ← yt-dlp (with its optional extras) and gallery-dl
 ├── magpie.py          ← the downloader
 ├── magpie.cmd         ← Windows launcher so "magpie" works in any terminal
-└── mag.cmd            ← the same launcher under a shorter name
+├── mag.cmd            ← the same launcher under a shorter name
+└── android/           ← the phone app
+    ├── tools/make_gallerydl_bundle.py   ← packs gallery-dl for the app's Python
+    └── app/src/main/
+        ├── assets/gallerydl.zip         ← gallery-dl and its pure-Python dependencies
+        └── java/com/akashsaladi/magpie/
+            ├── engine/        ← link checks, yt-dlp, gallery-dl, saving to the phone
+            ├── service/       ← background downloads and notifications
+            ├── data/          ← tasks, history and settings
+            └── ui/            ← screens, theme and the liquid-glass pieces
 ```
 
 ---
@@ -192,6 +250,9 @@ magpie/
 | Private, age-restricted or login-only post | `mag -c firefox "URL"`. Firefox works best. On Windows, newer Chrome and Edge encrypt cookies in a way yt-dlp often can't read, so `-c chrome` may fail even when Chrome is closed |
 | Video has no sound | Check that `ffmpeg -version` works. Some posts simply have no audio track |
 | `The token '&' is not allowed` | Put the link in quotes, or copy it and just type `mag` |
+| Android: "App not installed" | Use the `arm64-v8a` APK. If an older Magpie build signed on another computer is installed, uninstall it first |
+| Android: the first download sits on "Starting engine" | The first download unpacks Python and FFmpeg inside the app. That happens once and can take a little while on slower phones |
+| Android: a site stopped working | Settings → Update yt-dlp |
 
 ---
 
@@ -208,6 +269,8 @@ magpie/
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp), which handles every video site
 - [gallery-dl](https://github.com/mikf/gallery-dl), for photo posts and galleries
 - [FFmpeg](https://ffmpeg.org/), for merging and converting
+- [youtubedl-android](https://github.com/JunkFood02/youtubedl-android), which packs Python, yt-dlp and FFmpeg for Android
+- [Kyant's AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass), for the glass effects
 
 ---
 
