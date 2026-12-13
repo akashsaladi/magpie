@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Magpie</string>
+    <string name="share_label">Download with Magpie</string>
+    <string name="channel_progress">Downloads in progress</string>
+    <string name="channel_done">Finished downloads</string>
+</resources>
