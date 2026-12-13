@@ -97,7 +97,7 @@ private fun TabBar(selected: Tab, onSelect: (Tab) -> Unit, backdrop: Backdrop?, 
         modifier
             .navigationBarsPadding()
             .padding(bottom = 14.dp)
-            .glass(Capsule(), backdrop = backdrop ?: LocalBackdrop.current)
+            .glass(Capsule(), backdrop = backdrop ?: LocalBackdrop.current, blur = true)
             .height(64.dp)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -35,9 +35,13 @@ val LocalGlassOn = staticCompositionLocalOf { true }
 fun glassSupported() = Build.VERSION.SDK_INT >= 31
 
 /**
- * Liquid glass: blurs and refracts whatever is behind, with a soft highlight on the edge.
- * Lens refraction needs Android 13+; Android 12 gets blur only; older phones and the
- * "effects off" setting get a plain translucent surface, which costs almost nothing.
+ * Liquid glass, sized to what's behind it:
+ * - refraction = true: bends the edges (lens, Android 13+), no blur. Cards sit on soft colour
+ *   blobs, so blurring them changes nothing visible but costs a GPU buffer per card.
+ * - blur = true: also blurs. Only worth it over real content, like the floating tab bar.
+ * - neither: a see-through tint with a light edge, no GPU effect at all. Used for list rows,
+ *   which can number in the hundreds.
+ * Glass off (setting, or Android 11 and older) gets a plain surface.
  */
 @Composable
 fun Modifier.glass(
@@ -45,6 +49,7 @@ fun Modifier.glass(
     tint: Color = Color.Unspecified,
     backdrop: Backdrop? = LocalBackdrop.current,
     refraction: Boolean = true,
+    blur: Boolean = false,
 ): Modifier {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.background.luminance() < 0.5f
@@ -57,13 +62,21 @@ fun Modifier.glass(
             .background(plain)
             .border(0.5.dp, scheme.outlineVariant.copy(alpha = 0.6f), shape)
     }
+    val bends = refraction && Build.VERSION.SDK_INT >= 33
+    if (!bends && !blur) {
+        val edge = Color.White.copy(alpha = if (dark) 0.14f else 0.6f)
+        return this
+            .clip(shape)
+            .background(surface)
+            .border(0.75.dp, edge, shape)
+    }
     return this.drawBackdrop(
         backdrop = backdrop,
         shape = { shape },
         effects = {
             vibrancy()
-            blur(8.dp.toPx())
-            if (refraction) lens(16.dp.toPx(), 32.dp.toPx())
+            if (blur) blur(8.dp.toPx())
+            if (bends) lens(16.dp.toPx(), 32.dp.toPx())
         },
         onDrawSurface = { drawRect(surface) },
     )
