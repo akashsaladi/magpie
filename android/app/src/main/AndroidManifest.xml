@@ -28,6 +28,19 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- direct-share targets ("Best video", "MP3 audio") for the system share sheet -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/share_targets" />
+        </activity>
+
+        <!-- opens over the app the link came from, as a bottom sheet -->
+        <activity
+            android:name=".ui.share.ShareActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="standard"
+            android:theme="@style/Theme.Magpie.Sheet"
+            android:windowSoftInputMode="stateHidden">
             <!-- share a link from any app -->
             <intent-filter android:label="@string/share_label">
                 <action android:name="android.intent.action.SEND" />

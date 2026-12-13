@@ -5,12 +5,14 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.akashsaladi.magpie.data.DownloadStore
 import com.akashsaladi.magpie.data.SettingsStore
+import com.akashsaladi.magpie.ui.share.ShareShortcuts
 
 class MagpieApp : Application() {
     override fun onCreate() {
         super.onCreate()
         SettingsStore.init(this)
         DownloadStore.init(this)
+        ShareShortcuts.publish(this)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_PROGRESS, getString(R.string.channel_progress), NotificationManager.IMPORTANCE_LOW)
