@@ -58,6 +58,7 @@ import com.akashsaladi.magpie.data.DownloadStore
 import com.akashsaladi.magpie.data.Mode
 import com.akashsaladi.magpie.data.Quality
 import com.akashsaladi.magpie.data.Settings
+import com.akashsaladi.magpie.data.Speed
 import com.akashsaladi.magpie.data.SettingsStore
 import com.akashsaladi.magpie.data.ThemeMode
 import com.akashsaladi.magpie.engine.Engine
@@ -132,8 +133,11 @@ fun SettingsScreen(settings: Settings) {
                 }
                 Text("Downloads at the same time", style = MaterialTheme.typography.bodyLarge)
                 Segmented(listOf(1, 2, 3), settings.parallel, { it.toString() }) { n -> set { copy(parallel = n) } }
-                SettingSwitch("Start when shared", "Links shared to Magpie download right away with the defaults above.",
-                    settings.startOnShare) { v -> set { copy(startOnShare = v) } }
+                Text("Download speed", style = MaterialTheme.typography.bodyLarge)
+                Segmented(Speed.entries, settings.speed, { it.label }) { v -> set { copy(speed = v) } }
+                Text(settings.speed.hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SettingSwitch("Skip the quality picker", "Shared links start straight away with the defaults above instead of showing sizes first.",
+                    settings.skipPicker) { v -> set { copy(skipPicker = v) } }
                 SettingSwitch("Whole playlists", "Off: only the one video from a playlist link.",
                     settings.playlist) { v -> set { copy(playlist = v) } }
             }

@@ -138,7 +138,7 @@ fun HomeScreen(settings: Settings, incoming: MutableStateFlow<String?>) {
     LaunchedEffect(shared) {
         val url = shared ?: return@LaunchedEffect
         incoming.value = null
-        if (settings.startOnShare) start(url, settings.defaultMode, settings.defaultQuality) else link = url
+        link = url
     }
 
     // offer the copied link whenever the app comes to the front
@@ -272,10 +272,13 @@ private fun TaskCard(task: DownloadTask, onRetry: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(task.title ?: hostOf(task.url), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
-                    task.detail, style = MaterialTheme.typography.bodySmall,
+                    listOfNotNull(task.choice, task.detail).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                     color = if (task.status == Status.FAILED) s.error else s.onSurfaceVariant,
                     maxLines = 4, overflow = TextOverflow.Ellipsis,
                 )
+                task.stats()?.let {
+                    Text(it, style = MaterialTheme.typography.labelMedium, color = s.primary, maxLines = 1)
+                }
             }
             when {
                 task.status.active -> IconButton(onClick = { DownloadService.cancel(context, task.id) }) { Icon(Icons.Rounded.Close, "Cancel") }

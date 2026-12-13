@@ -13,7 +13,8 @@ data class Settings(
     val defaultMode: Mode = Mode.AUTO,
     val defaultQuality: Quality = Quality.BEST,
     val parallel: Int = 2,
-    val startOnShare: Boolean = true,
+    val skipPicker: Boolean = false,
+    val speed: Speed = Speed.FAST,
     val playlist: Boolean = false,
     val embedSubs: Boolean = false,
     val sponsorBlock: Boolean = false,
@@ -36,7 +37,8 @@ object SettingsStore {
             defaultMode = enumOr(prefs.getString("defaultMode", null), d.defaultMode),
             defaultQuality = enumOr(prefs.getString("defaultQuality", null), d.defaultQuality),
             parallel = prefs.getInt("parallel", d.parallel),
-            startOnShare = prefs.getBoolean("startOnShare", d.startOnShare),
+            skipPicker = prefs.getBoolean("skipPicker", d.skipPicker),
+            speed = enumOr(prefs.getString("speed", null), d.speed),
             playlist = prefs.getBoolean("playlist", d.playlist),
             embedSubs = prefs.getBoolean("embedSubs", d.embedSubs),
             sponsorBlock = prefs.getBoolean("sponsorBlock", d.sponsorBlock),
@@ -54,7 +56,8 @@ object SettingsStore {
             .putString("defaultMode", s.defaultMode.name)
             .putString("defaultQuality", s.defaultQuality.name)
             .putInt("parallel", s.parallel)
-            .putBoolean("startOnShare", s.startOnShare)
+            .putBoolean("skipPicker", s.skipPicker)
+            .putString("speed", s.speed.name)
             .putBoolean("playlist", s.playlist)
             .putBoolean("embedSubs", s.embedSubs)
             .putBoolean("sponsorBlock", s.sponsorBlock)

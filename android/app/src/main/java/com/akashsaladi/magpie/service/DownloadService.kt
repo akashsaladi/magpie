@@ -20,6 +20,7 @@ import com.akashsaladi.magpie.data.HistoryItem
 import com.akashsaladi.magpie.data.Mode
 import com.akashsaladi.magpie.data.Quality
 import com.akashsaladi.magpie.data.SettingsStore
+import com.akashsaladi.magpie.data.Speed
 import com.akashsaladi.magpie.data.Status
 import com.akashsaladi.magpie.engine.Canceled
 import com.akashsaladi.magpie.engine.Engine
@@ -49,11 +50,19 @@ class DownloadService : Service() {
         startInForeground()
         when (intent?.action) {
             ACTION_ENQUEUE -> {
+                val url = intent.getStringExtra(EXTRA_URL) ?: return stopIfIdle()
                 val task = DownloadTask(
-                    url = intent.getStringExtra(EXTRA_URL) ?: return stopIfIdle(),
+                    url = url,
                     mode = Mode.valueOf(intent.getStringExtra(EXTRA_MODE) ?: Mode.AUTO.name),
                     quality = Quality.valueOf(intent.getStringExtra(EXTRA_QUALITY) ?: Quality.BEST.name),
+                    id = intent.getStringExtra(EXTRA_ID) ?: java.util.UUID.randomUUID().toString(),
+                    speed = Speed.valueOf(intent.getStringExtra(EXTRA_SPEED) ?: SettingsStore.state.value.speed.name),
+                    format = intent.getStringExtra(EXTRA_FORMAT),
+                    choice = intent.getStringExtra(EXTRA_CHOICE),
+                    title = intent.getStringExtra(EXTRA_TITLE),
+                    expected = intent.getLongExtra(EXTRA_EXPECTED, -1),
                 )
+                if (DownloadStore.task(task.id) != null) return START_NOT_STICKY
                 DownloadStore.addTask(task)
                 running.incrementAndGet()
                 scope.launch {
@@ -124,7 +133,8 @@ class DownloadService : Service() {
             .addAction(0, "Cancel all", cancelAll)
         if (first == null) return b.setContentTitle("Magpie").setContentText("Getting ready").build()
         b.setContentTitle(if (active.size == 1) first.title ?: "Downloading" else "${active.size} downloads")
-        b.setContentText(first.detail)
+        b.setContentText(first.stats() ?: first.detail)
+        if (active.size == 1) first.choice?.let { b.setSubText(it) }
         if (active.size == 1 && first.progress >= 0) b.setProgress(100, first.progress.toInt(), false)
         else b.setProgress(0, 0, true)
         return b.build()
@@ -199,11 +209,23 @@ class DownloadService : Service() {
         private const val EXTRA_MODE = "mode"
         private const val EXTRA_QUALITY = "quality"
         private const val EXTRA_ID = "id"
+        private const val EXTRA_SPEED = "speed"
+        private const val EXTRA_FORMAT = "format"
+        private const val EXTRA_CHOICE = "choice"
+        private const val EXTRA_TITLE = "title"
+        private const val EXTRA_EXPECTED = "expected"
 
-        fun enqueue(context: Context, url: String, mode: Mode, quality: Quality) {
+        fun enqueue(context: Context, url: String, mode: Mode, quality: Quality) =
+            enqueue(context, DownloadTask(url, mode, quality, speed = SettingsStore.state.value.speed))
+
+        fun enqueue(context: Context, task: DownloadTask): String {
             ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java)
-                .setAction(ACTION_ENQUEUE).putExtra(EXTRA_URL, url)
-                .putExtra(EXTRA_MODE, mode.name).putExtra(EXTRA_QUALITY, quality.name))
+                .setAction(ACTION_ENQUEUE).putExtra(EXTRA_URL, task.url).putExtra(EXTRA_ID, task.id)
+                .putExtra(EXTRA_MODE, task.mode.name).putExtra(EXTRA_QUALITY, task.quality.name)
+                .putExtra(EXTRA_SPEED, task.speed.name).putExtra(EXTRA_FORMAT, task.format)
+                .putExtra(EXTRA_CHOICE, task.choice).putExtra(EXTRA_TITLE, task.title)
+                .putExtra(EXTRA_EXPECTED, task.expected))
+            return task.id
         }
 
         fun cancel(context: Context, id: String) {
