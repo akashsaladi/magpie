@@ -8,6 +8,7 @@
 [![yt-dlp](https://img.shields.io/badge/yt--dlp-2026.12-red)](https://github.com/yt-dlp/yt-dlp)
 [![gallery-dl](https://img.shields.io/badge/gallery--dl-1.32-blue)](https://github.com/mikf/gallery-dl)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-needed%20for%20merging-007808?logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
+[![Android APK](https://img.shields.io/github/v/release/akashsaladi/magpie?label=Android%20APK&logo=android&logoColor=white&color=3DDC84)](https://github.com/akashsaladi/magpie/releases/latest)
 
 [Overview](#overview) •
 [How it works](#how-it-works) •
@@ -162,6 +163,8 @@ The file is saved in your Downloads folder and its full path is printed at the e
 ## Android app
 
 The `android/` folder is Magpie for phones (Android 10 and newer). It makes the same decisions as the desktop tool: plain file links download directly, pages go to yt-dlp, and gallery-dl takes over when a post has no video.
+
+**Download:** get the APK from the [latest release](https://github.com/akashsaladi/magpie/releases/latest). Most phones need `Magpie-<version>-arm64-v8a.apk`. Open it on your phone and allow installs from your browser or file manager when Android asks.
 
 **Ways to send it a link**
 
